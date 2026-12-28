@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { PensionRow } from "../components/PensionBalls";
 import { GPT_ENABLED, GPT_OFF_MESSAGE, PENSION_RANK_LABEL } from "../lib/constants";
+import { CountPick } from "../components/CountPick";
+import { Disclaimer } from "../components/Disclaimer";
 import { useApp } from "../lib/context";
 import { comparePension } from "../lib/pensionCompare";
 import { latestPension } from "../lib/pensionData";
@@ -28,7 +30,6 @@ export function PensionGeneratePage() {
   const {
     pensionDraws,
     disclaimerAccepted,
-    acceptDisclaimer,
     savePensionCombo,
     savedPension,
     setView,
@@ -79,34 +80,11 @@ export function PensionGeneratePage() {
 
   return (
     <>
-      {!disclaimerAccepted && (
-        <div className="modal-back">
-          <div className="modal">
-            <div className="kicker">Required notice</div>
-            <h3>통계는 당첨을 보장하지 않습니다</h3>
-            <p>
-              연금복권720+ 각 회차는 독립 시행입니다. 조 1–5와 6자리 숫자의 모든 조합의 1등 확률은 같습니다.
-              자리별 빈도나 AI 추첨은 검토용이며 예측이 아닙니다.
-            </p>
-            <p>
-              생성 결과를 확정적 예언으로 오해하거나, 손실을 만회하려고 반복 구매하지 마세요.
-            </p>
-            <div className="btn-row">
-              <button className="btn primary" onClick={acceptDisclaimer}>
-                안내를 확인했습니다
-              </button>
-              <button className="btn ghost" onClick={() => setView("home")}>
-                돌아가기
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {!disclaimerAccepted && <Disclaimer onClose={() => setView("home")} />}
 
       <div className="page-head">
         <div>
-          <div className="kicker">Generate · 720+</div>
-          <h2>연금복권 번호 생성</h2>
+          <h2>연금복권 번호 만들기</h2>
           <p>
             조와 6자리를 한 번에 만듭니다. 끝자리부터 맞는 개수로 3–7등을 미리 볼 수 있습니다. 대상 회차는{" "}
             {nextDraw}회입니다.
@@ -115,25 +93,14 @@ export function PensionGeneratePage() {
         <div className="generate-actions">
           <div>
             <div className="kicker">게임 수</div>
-            <div className="count-pick">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  className={`btn ${gameCount === n ? "primary" : ""}`}
-                  onClick={() => setGameCount(n)}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
+            <CountPick value={gameCount} onChange={setGameCount} />
           </div>
           <button
             className="btn primary btn-wide"
             onClick={() => void run()}
             disabled={!disclaimerAccepted || busy}
           >
-            {busy ? "GPT 검토 중…" : `번호 ${gameCount}게임 생성`}
+            {busy ? "GPT 검토 중…" : `번호 ${gameCount}게임 만들기`}
           </button>
         </div>
       </div>
@@ -150,7 +117,7 @@ export function PensionGeneratePage() {
                   value={item.id}
                   checked={strategy === item.id}
                   onChange={() => setStrategy(item.id)}
-                  style={{ display: "none" }}
+                  className="sr-only"
                 />
                 <h4>{item.label}</h4>
                 <p>{item.summary}</p>
@@ -218,7 +185,7 @@ export function PensionGeneratePage() {
                 <div className="combo-top">
                   <div>
                     <div className="kicker">
-                      Game {index + 1} · {PENSION_STRATEGIES.find((s) => s.id === combo.strategy)?.label}
+                      게임 {index + 1} · {PENSION_STRATEGIES.find((s) => s.id === combo.strategy)?.label}
                     </div>
                     <PensionRow group={combo.group} digits={combo.digits} hitsFromRight={against.suffixHits} />
                   </div>

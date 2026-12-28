@@ -73,7 +73,6 @@ export function AlertsPage() {
     <>
       <div className="page-head">
         <div>
-          <div className="kicker">Reminders</div>
           <h2>구매 시점 검토 알림</h2>
           <p>
             알림 시각이 되면 브라우저와 텔레그램으로 로또 6/45 다음 회차 구매 표시를 알려 줍니다. 당첨번호가

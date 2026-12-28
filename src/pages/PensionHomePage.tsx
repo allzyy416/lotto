@@ -16,7 +16,6 @@ export function PensionHomePage() {
     <>
       <div className="page-head">
         <div>
-          <div className="kicker">Pension 720+</div>
           <h2>연금복권 최신 회차</h2>
           <p>
             {status.totalDraws.toLocaleString("ko-KR")}개 회차가 반영되어 있습니다. 조 1–5와 6자리 숫자는 자리가
@@ -28,16 +27,15 @@ export function PensionHomePage() {
             {status.refreshState === "loading" ? "확인 중…" : "최신 회차 확인"}
           </button>
           <button className="btn primary" onClick={() => setView("generate")}>
-            번호 생성하기
+            번호 만들기
           </button>
         </div>
       </div>
 
       <div className="dash">
-        <section className="hero-draw card dash-latest">
+        <section className="card hero-draw dash-latest">
           <div className="hero-meta">
             <div>
-              <div className="kicker">Latest draw</div>
               <strong>
                 {latest.drawNo}회 · {formatDate(latest.date)}
               </strong>
@@ -61,7 +59,6 @@ export function PensionHomePage() {
           </div>
         </section>
         <section className="card dash-status">
-          <div className="kicker">Data status</div>
           <h3>데이터 반영 상태</h3>
           <p className="stat">
             <b>

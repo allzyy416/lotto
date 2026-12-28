@@ -30,14 +30,13 @@ export function AnalysisPage() {
     <>
       <div className="page-head">
         <div>
-          <div className="kicker">Analysis</div>
           <h2>출현 빈도와 최근 추세</h2>
           <p>
             위를 눌러 기준 기간을 바꿉니다. 출현 횟수 격자, 핫·콜드 번호, 홀짝·저고·구간 분포가 선택한 기간으로
             다시 계산됩니다. 두 지표 모두 다음 회차를 맞히지 않습니다.
           </p>
         </div>
-        <div className="btn-row page-actions">
+        <div className="btn-row page-actions period-pick">
           <button className={`btn ${!recentOnly ? "primary" : ""}`} onClick={() => setRecentOnly(false)}>
             전체 {draws.length}회
           </button>
@@ -49,23 +48,21 @@ export function AnalysisPage() {
 
       <div className="grid grid-split">
         <section className="card">
-          <div className="kicker">{recentOnly ? "Recent trend" : "All-time frequency"}</div>
           <h3>
             {periodLabel} 출현 {recentOnly ? "" : "빈도"}
           </h3>
           <Heat
             counts={scopeFreq.counts}
             max={maxCount(scopeFreq.counts)}
-            color={recentOnly ? "var(--cold)" : "var(--gold)"}
+            color={recentOnly ? "var(--bar-2)" : "var(--bar-1)"}
           />
         </section>
         <section className="card">
-          <div className="kicker">Compare</div>
           <h3>{recentOnly ? `같은 번호의 전체 ${draws.length}회 빈도` : `같은 번호의 최근 ${RECENT_WINDOW}회`}</h3>
           <Heat
             counts={compareFreq.counts}
             max={maxCount(compareFreq.counts)}
-            color={recentOnly ? "var(--gold)" : "var(--cold)"}
+            color={recentOnly ? "var(--bar-1)" : "var(--bar-2)"}
           />
         </section>
       </div>

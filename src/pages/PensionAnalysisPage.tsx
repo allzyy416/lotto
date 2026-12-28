@@ -18,14 +18,13 @@ export function PensionAnalysisPage() {
     <>
       <div className="page-head">
         <div>
-          <div className="kicker">Pension analysis</div>
           <h2>조와 자리별 출현</h2>
           <p>
             연금복권은 번호 조합이 아니라 조와 여섯 자리입니다. 막대는 그 기간에서 가장 많이 나온 값 대비
             비율입니다. 다음 회차를 맞히지 않습니다.
           </p>
         </div>
-        <div className="btn-row page-actions">
+        <div className="btn-row page-actions period-pick">
           <button className={`btn ${!recentOnly ? "primary" : ""}`} onClick={() => setRecentOnly(false)}>
             전체 {pensionDraws.length}회
           </button>

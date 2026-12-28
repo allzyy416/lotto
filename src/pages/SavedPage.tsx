@@ -43,7 +43,6 @@ export function SavedPage() {
     <>
       <div className="page-head">
         <div>
-          <div className="kicker">Saved · Compare</div>
           <h2>저장 번호와 당첨 비교</h2>
           <p>
             구매한 조합은 구매로 표시해 두세요. 해당 회차 당첨번호가 반영되면 일치 개수와 등수가 바로 보이고,

@@ -2,10 +2,39 @@ import type { ReactNode } from "react";
 import { OFFICIAL_PENSION_URL, OFFICIAL_RESULT_URL } from "../lib/constants";
 import { useApp } from "../lib/context";
 import { VIEWS } from "../types";
+import { Icon } from "./Icon";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function Layout({ children }: { children: ReactNode }) {
-  const { view, setView, gameKind, setGameKind, status, reminderBanner, dismissReminder } = useApp();
-  const officialUrl = gameKind === "pension" ? OFFICIAL_PENSION_URL : OFFICIAL_RESULT_URL;
+  const { view, setView, gameKind, setGameKind, status, saved, savedPension, reminderBanner, dismissReminder } =
+    useApp();
+  const pension = gameKind === "pension";
+  const savedCount = pension ? savedPension.length : saved.length;
+  const dot = (
+    <span
+      className={`status-dot ${status.refreshState === "error" || status.refreshState === "loading" ? status.refreshState : ""}`}
+    />
+  );
+  const gameSwitch = (className: string) => (
+    <div className={`game-switch ${className}`} role="group" aria-label="복권 종류">
+      <button
+        type="button"
+        aria-pressed={!pension}
+        className={pension ? "" : "active"}
+        onClick={() => setGameKind("lotto")}
+      >
+        로또 6/45
+      </button>
+      <button
+        type="button"
+        aria-pressed={pension}
+        className={pension ? "active" : ""}
+        onClick={() => setGameKind("pension")}
+      >
+        연금복권
+      </button>
+    </div>
+  );
 
   return (
     <div className="app">
@@ -19,74 +48,46 @@ export function Layout({ children }: { children: ReactNode }) {
           }}
         >
           <div className="brand-mark">
-            <img src="/brand-mark.png" alt="" width={36} height={36} />
+            <img src="/brand-mark.png" alt="" width={30} height={30} />
           </div>
-          <div>
-            <h1>ALLZYY LOTTO</h1>
-            <p>{gameKind === "pension" ? "연금복권720+ 통계 검토" : "로또 6/45 통계 검토"}</p>
-          </div>
+          <h1>ALLZYY Lotto</h1>
         </a>
-        <div className="header-status">
-          <span
-            className={`status-dot ${status.refreshState === "error" ? "error" : status.refreshState === "loading" ? "loading" : ""}`}
-          />
-          {status.latestDrawNo}회
+        <div className="header-tools">
+          <span>
+            {dot}
+            {status.latestDrawNo}회
+          </span>
+          <ThemeToggle />
         </div>
-        <div className="game-switch">
-          <button
-            type="button"
-            className={gameKind === "lotto" ? "active" : ""}
-            onClick={() => setGameKind("lotto")}
-          >
-            로또 6/45
-          </button>
-          <button
-            type="button"
-            className={gameKind === "pension" ? "active" : ""}
-            onClick={() => setGameKind("pension")}
-          >
-            연금복권
-          </button>
-        </div>
-        <nav className="nav nav-side">
+        {gameSwitch("")}
+        <nav className="nav nav-side" aria-label="주요 메뉴">
           {VIEWS.map((item) => (
             <button
               key={item.id}
+              type="button"
+              aria-current={view === item.id ? "page" : undefined}
               className={view === item.id ? "active" : ""}
               onClick={() => setView(item.id)}
             >
-              <strong>{item.label}</strong>
-              <span>{item.hint}</span>
+              <Icon name={item.id} />
+              {item.label}
+              {item.id === "saved" && savedCount > 0 && <span className="count">{savedCount}</span>}
             </button>
           ))}
         </nav>
         <div className="sidebar-foot">
+          <ThemeToggle />
           <div>
-            <span
-              className={`status-dot ${status.refreshState === "error" ? "error" : status.refreshState === "loading" ? "loading" : ""}`}
-            />
-            {status.latestDrawNo}회까지 반영
+            <b>
+              {dot}
+              {status.latestDrawNo}회까지 반영됨
+            </b>
+            {status.source}
           </div>
-          각 회차 추첨은 독립적이며 모든 조합의 당첨 확률은 같습니다. 통계는 예측이 아닙니다.
         </div>
       </aside>
       <main className="main">
-        <div className="game-switch game-switch-main">
-          <button
-            type="button"
-            className={gameKind === "lotto" ? "active" : ""}
-            onClick={() => setGameKind("lotto")}
-          >
-            로또 6/45
-          </button>
-          <button
-            type="button"
-            className={gameKind === "pension" ? "active" : ""}
-            onClick={() => setGameKind("pension")}
-          >
-            연금복권
-          </button>
-        </div>
+        {gameSwitch("game-switch-main")}
         {reminderBanner && (
           <div className="banner alert">
             <p>
@@ -97,26 +98,25 @@ export function Layout({ children }: { children: ReactNode }) {
             </button>
           </div>
         )}
-        <div className="banner">
-          <p>
-            <strong>안내</strong> · {gameKind === "pension" ? "연금복권720+" : "로또 6/45"} 과거 데이터와 최근 추세는
-            미래 당첨을 예측하거나 확률을 높이지 않습니다.
-            최종 구매 전{" "}
-            <a href={officialUrl} target="_blank" rel="noreferrer">
-              동행복권 공식 결과
-            </a>
-            를 확인하세요.
-          </p>
-        </div>
         {children}
+        <p className="notice">
+          과거 데이터와 최근 추세는 당첨을 예측하거나 확률을 높이지 않습니다. 구매 전에{" "}
+          <a href={pension ? OFFICIAL_PENSION_URL : OFFICIAL_RESULT_URL} target="_blank" rel="noreferrer">
+            동행복권 공식 결과
+          </a>
+          를 확인하세요.
+        </p>
       </main>
       <nav className="nav-bottom" aria-label="주요 메뉴">
         {VIEWS.map((item) => (
           <button
             key={item.id}
+            type="button"
+            aria-current={view === item.id ? "page" : undefined}
             className={view === item.id ? "active" : ""}
             onClick={() => setView(item.id)}
           >
+            <Icon name={item.id} />
             {item.short}
           </button>
         ))}

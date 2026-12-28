@@ -49,18 +49,18 @@ export const PENSION_RANK_LABEL: Record<number, string> = {
   8: "보너스",
 };
 export const PENSION_POS_LABEL = ["십만", "만", "천", "백", "십", "일"] as const;
-export const PENSION_DIGIT_COLORS = ["#f2c94c", "#2d9cdb", "#eb5757", "#9aa0a8", "#27ae60", "#9b59b6"];
+export const PENSION_DIGIT_COLORS = ["#f6cf55", "#8cc8f0", "#f5a3a3", "#cfd3da", "#93d9ad", "#d3b4e6"];
 export const OFFICIAL_PENSION_URL = "https://www.dhlottery.co.kr/pt720/result";
 export const officialPensionUrl = (drawNo?: number) =>
   drawNo ? `${OFFICIAL_PENSION_URL}?srchPsltEpsd=${drawNo}` : OFFICIAL_PENSION_URL;
 export const PENSION_LIST_URL = "/pt720-api/pt720/selectPstPt720WnList.do";
 
 export function ballColor(n: number): string {
-  if (n <= 10) return "#f2c94c";
-  if (n <= 20) return "#2d9cdb";
-  if (n <= 30) return "#eb5757";
-  if (n <= 40) return "#9aa0a8";
-  return "#27ae60";
+  if (n <= 10) return "#f6cf55";
+  if (n <= 20) return "#8cc8f0";
+  if (n <= 30) return "#f5a3a3";
+  if (n <= 40) return "#cfd3da";
+  return "#93d9ad";
 }
 
 export function ballInk(n: number): string {

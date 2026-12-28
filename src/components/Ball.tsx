@@ -21,21 +21,23 @@ export function BallRow({
   numbers,
   bonus,
   hits,
+  size,
 }: {
   numbers: number[];
   bonus?: number;
   hits?: number[];
+  size?: "md" | "sm";
 }) {
   const hitSet = hits ? new Set(hits) : null;
   return (
     <div className="balls">
       {numbers.map((n) => (
-        <Ball key={n} n={n} state={hitSet ? (hitSet.has(n) ? "hit" : "miss") : "plain"} />
+        <Ball key={n} n={n} size={size} state={hitSet ? (hitSet.has(n) ? "hit" : "miss") : "plain"} />
       ))}
       {bonus != null && (
         <>
           <span className="plus">+</span>
-          <Ball n={bonus} />
+          <Ball n={bonus} size={size} />
         </>
       )}
     </div>

@@ -39,7 +39,6 @@ export function PensionSavedPage() {
     <>
       <div className="page-head">
         <div>
-          <div className="kicker">Saved · 720+</div>
           <h2>연금복권 저장과 비교</h2>
           <p>
             구매한 번호는 구매로 표시해 두세요. 해당 회차가 반영되면 끝자리 일치와 등수가 바로 보입니다.

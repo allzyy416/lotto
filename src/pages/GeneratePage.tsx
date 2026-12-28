@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Ball, BallRow } from "../components/Ball";
+import { CountPick } from "../components/CountPick";
+import { Disclaimer } from "../components/Disclaimer";
 import { useApp } from "../lib/context";
 import { compareCombo } from "../lib/compare";
 import { generateAiCombos, generateCombos } from "../lib/generator";
@@ -9,7 +11,7 @@ import { loadOpenAiKey, saveOpenAiKey } from "../lib/storage";
 import { STRATEGIES, type GeneratedCombo, type Strategy } from "../types";
 
 export function GeneratePage() {
-  const { draws, disclaimerAccepted, acceptDisclaimer, saveCombo, saved, setView } = useApp();
+  const { draws, disclaimerAccepted, saveCombo, saved, setView } = useApp();
   const [strategy, setStrategy] = useState<Strategy>("balanced");
   const [gameCount, setGameCount] = useState(5);
   const [combos, setCombos] = useState<GeneratedCombo[]>([]);
@@ -62,35 +64,11 @@ export function GeneratePage() {
 
   return (
     <>
-      {!disclaimerAccepted && (
-        <div className="modal-back">
-          <div className="modal">
-            <div className="kicker">Required notice</div>
-            <h3>통계는 당첨을 보장하지 않습니다</h3>
-            <p>
-              로또 각 회차의 추첨은 독립 시행입니다. 1부터 45까지 6개를 고른 모든 조합의 당첨 확률은 같습니다.
-              출현 빈도, 최근 추세, 홀짝·저고·구간 분포, AI 추첨은 번호를 검토하는 참고 정보일 뿐 예측이 아닙니다.
-            </p>
-            <p>
-              생성 결과를 확정적 예언으로 오해하거나, 손실을 만회하려고 반복 구매하지 마세요. 구매 여부는
-              본인 판단이며 과도한 구매는 권장하지 않습니다.
-            </p>
-            <div className="btn-row">
-              <button className="btn primary" onClick={acceptDisclaimer}>
-                안내를 확인했습니다
-              </button>
-              <button className="btn ghost" onClick={() => setView("home")}>
-                돌아가기
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {!disclaimerAccepted && <Disclaimer onClose={() => setView("home")} />}
 
       <div className="page-head">
         <div>
-          <div className="kicker">Generate</div>
-          <h2>통계·AI 기준 원클릭 생성</h2>
+          <h2>번호 만들기</h2>
           <p>
             원하는 게임 수만큼 한 번에 만듭니다. 각 조합에는 적용된 기준과 번호별 빈도·추세 태그가 함께 표시됩니다.
             AI 추첨은 당첨 확률을 바꾸지 않습니다. 대상 회차는 {nextDraw}회입니다.
@@ -99,25 +77,14 @@ export function GeneratePage() {
         <div className="generate-actions">
           <div>
             <div className="kicker">게임 수</div>
-            <div className="count-pick">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  className={`btn ${gameCount === n ? "primary" : ""}`}
-                  onClick={() => setGameCount(n)}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
+            <CountPick value={gameCount} onChange={setGameCount} />
           </div>
           <button
             className="btn primary btn-wide"
             onClick={() => void run()}
             disabled={!disclaimerAccepted || busy}
           >
-            {busy ? "GPT 검토 중…" : `번호 ${gameCount}게임 생성`}
+            {busy ? "GPT 검토 중…" : `번호 ${gameCount}게임 만들기`}
           </button>
         </div>
       </div>
@@ -134,7 +101,7 @@ export function GeneratePage() {
                   value={item.id}
                   checked={strategy === item.id}
                   onChange={() => setStrategy(item.id)}
-                  style={{ display: "none" }}
+                  className="sr-only"
                 />
                 <h4>{item.label}</h4>
                 <p>{item.summary}</p>
@@ -211,7 +178,7 @@ export function GeneratePage() {
                 <div className="combo-top">
                   <div>
                     <div className="kicker">
-                      Game {index + 1} · {STRATEGIES.find((s) => s.id === combo.strategy)?.label}
+                      게임 {index + 1} · {STRATEGIES.find((s) => s.id === combo.strategy)?.label}
                     </div>
                     <BallRow numbers={combo.numbers} />
                   </div>

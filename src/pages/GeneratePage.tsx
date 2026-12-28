@@ -3,7 +3,7 @@ import { Ball, BallRow } from "../components/Ball";
 import { useApp } from "../lib/context";
 import { compareCombo } from "../lib/compare";
 import { generateAiCombos, generateCombos } from "../lib/generator";
-import { BANDS, RANK_LABEL } from "../lib/constants";
+import { BANDS, GPT_ENABLED, GPT_OFF_MESSAGE, RANK_LABEL } from "../lib/constants";
 import { latestDraw } from "../lib/stats";
 import { loadOpenAiKey, saveOpenAiKey } from "../lib/storage";
 import { STRATEGIES, type GeneratedCombo, type Strategy } from "../types";
@@ -29,6 +29,10 @@ export function GeneratePage() {
     if (!disclaimerAccepted || busy) return;
     setError("");
     if (strategy === "ai") {
+      if (!GPT_ENABLED) {
+        setError(GPT_OFF_MESSAGE);
+        return;
+      }
       const key = apiKeyDraft.trim() || loadOpenAiKey();
       if (!key) {
         setError("AI 추첨에는 OpenAI API 키가 필요합니다. 키를 입력한 뒤 저장하세요.");
@@ -137,7 +141,8 @@ export function GeneratePage() {
               </label>
             ))}
           </div>
-          {strategy === "ai" && (
+          {strategy === "ai" && !GPT_ENABLED && <p style={{ marginTop: 16 }}>{GPT_OFF_MESSAGE}</p>}
+          {strategy === "ai" && GPT_ENABLED && (
             <div style={{ marginTop: 16 }}>
               <label className="field">
                 OpenAI API 키

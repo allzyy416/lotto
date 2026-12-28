@@ -1,3 +1,5 @@
+import { GPT_ENABLED, GPT_OFF_MESSAGE } from "./constants";
+
 const PROXY_BASE = "/oa-api";
 
 function friendlyOpenAiError(status: number, message?: string): string {
@@ -15,6 +17,7 @@ function friendlyOpenAiError(status: number, message?: string): string {
 }
 
 export async function completeJson(apiKey: string, system: string, user: string): Promise<unknown> {
+  if (!GPT_ENABLED) throw new Error(GPT_OFF_MESSAGE);
   const res = await fetch(`${PROXY_BASE}/v1/chat/completions`, {
     method: "POST",
     headers: {

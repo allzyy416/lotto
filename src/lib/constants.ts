@@ -26,6 +26,10 @@ export const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 export const OFFICIAL_RESULT_URL = "https://www.dhlottery.co.kr/lt645/result";
 export const officialResultUrl = (drawNo?: number) =>
   drawNo ? `${OFFICIAL_RESULT_URL}?drwNo=${drawNo}` : OFFICIAL_RESULT_URL;
+/** GPT(OpenAI) 호출 스위치. 비용 방지를 위해 꺼 둠. 켤 때는 nginx의 /oa-api 연결도 필요. */
+export const GPT_ENABLED: boolean = false;
+export const GPT_OFF_MESSAGE = "AI 추첨은 지금 꺼져 있습니다. 다른 생성 기준을 선택하세요.";
+
 export const DATA_LATEST_URL = "https://smok95.github.io/lotto/results/latest.json";
 export const DATA_ROUND_URL = (n: number) => `https://smok95.github.io/lotto/results/${n}.json`;
 

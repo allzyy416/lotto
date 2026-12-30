@@ -3,6 +3,7 @@ import { PensionRow } from "../components/PensionBalls";
 import { GPT_ENABLED, GPT_OFF_MESSAGE, PENSION_RANK_LABEL } from "../lib/constants";
 import { CountPick } from "../components/CountPick";
 import { Disclaimer } from "../components/Disclaimer";
+import { Odds } from "../components/Odds";
 import { useApp } from "../lib/context";
 import { comparePension } from "../lib/pensionCompare";
 import { latestPension, nextPensionNo } from "../lib/pensionData";
@@ -168,6 +169,8 @@ export function PensionGeneratePage() {
           )}
         </section>
       </div>
+
+      <Odds kind="pension" games={gameCount} />
 
       {combos.length === 0 ? (
         <div className="card empty" style={{ marginTop: 16 }}>

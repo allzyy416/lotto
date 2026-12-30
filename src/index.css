@@ -264,6 +264,13 @@ td.mono:first-child { font-weight: 700; }
 .quick-row > .btn { margin-left: auto; }
 .quick .hint { margin: 0; }
 
+.odds { margin-top: 16px; }
+.odds-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 12px 16px; margin: 0; }
+.odds dt { font-size: 14px; font-weight: 700; }
+.odds dt span { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.odds dd { margin: 2px 0 0; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.odds .hint b { color: var(--ink); }
+
 .combo { display: flex; flex-direction: column; gap: 14px; }
 .combo-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
 .meta-list { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
@@ -345,6 +352,10 @@ td.mono:first-child { font-weight: 700; }
   .card, .panel { padding: 16px; }
   .banner { flex-direction: column; align-items: flex-start; }
   th, td { padding: 10px 12px; }
+  .odds-list { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .odds-list > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .odds dt span { display: inline; margin-left: 6px; }
+  .odds dd { margin: 0; font-size: 14px; }
   .combo-top { flex-direction: column; }
   .combo-top > .btn { width: 100%; }
   .heat { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }

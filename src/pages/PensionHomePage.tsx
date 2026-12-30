@@ -1,3 +1,4 @@
+import { Odds } from "../components/Odds";
 import { PensionRow } from "../components/PensionBalls";
 import { officialPensionUrl, PENSION_POS_LABEL } from "../lib/constants";
 import { useApp } from "../lib/context";
@@ -81,19 +82,14 @@ export function PensionHomePage() {
           </p>
           <p style={{ color: "var(--dim)", fontSize: 12, marginBottom: 0 }}>최근 흐름이며 향후 출현을 의미하지 않습니다.</p>
         </section>
-        <section className="card dash-alltime">
+        <section className="card dash-latest">
           <h3>조 출현</h3>
           <p style={{ color: "var(--muted)" }}>
             {profiles.groupCounts.map((count, i) => `${i + 1}조 ${count}회`).join(" · ")}
           </p>
         </section>
-        <section className="card dash-typical">
-          <h3>등수 기준</h3>
-          <p style={{ color: "var(--muted)", marginBottom: 0 }}>
-            1등 조+6자리, 2등 6자리, 3–7등 끝자리 5–1개, 보너스는 각조 6자리입니다.
-          </p>
-        </section>
       </div>
+      <Odds kind="pension" games={5} />
     </>
   );
 }

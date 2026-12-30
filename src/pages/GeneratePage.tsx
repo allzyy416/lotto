@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Ball, BallRow } from "../components/Ball";
 import { CountPick } from "../components/CountPick";
 import { Disclaimer } from "../components/Disclaimer";
+import { Odds } from "../components/Odds";
 import { useApp } from "../lib/context";
 import { compareCombo } from "../lib/compare";
 import { generateAiCombos, generateCombos } from "../lib/generator";
@@ -160,6 +161,8 @@ export function GeneratePage() {
           )}
         </section>
       </div>
+
+      <Odds kind="lotto" games={gameCount} />
 
       {combos.length === 0 ? (
         <div className="card empty" style={{ marginTop: 16 }}>

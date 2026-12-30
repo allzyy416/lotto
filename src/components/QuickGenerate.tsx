@@ -6,6 +6,7 @@ import type { GeneratedCombo, Strategy } from "../types";
 import { BallRow } from "./Ball";
 import { CountPick } from "./CountPick";
 import { Disclaimer } from "./Disclaimer";
+import { Odds } from "./Odds";
 
 const CHOICES: { id: Strategy; label: string; hint: string }[] = [
   { id: "balanced", label: "균형 조합", hint: "홀짝과 구간을 고르게" },
@@ -32,61 +33,64 @@ export function QuickGenerate() {
   };
 
   return (
-    <section className="card quick" aria-label="번호 만들기">
-      {asking && !disclaimerAccepted && <Disclaimer onClose={() => setAsking(false)} />}
-      <div className="strategy row" role="radiogroup" aria-label="만드는 기준">
-        {CHOICES.map((item) => (
-          <label key={item.id} className={strategy === item.id ? "selected" : ""}>
-            <input
-              className="sr-only"
-              type="radio"
-              name="quick-strategy"
-              checked={strategy === item.id}
-              onChange={() => setStrategy(item.id)}
-            />
-            <h4>{item.label}</h4>
-            <p>{item.hint}</p>
-          </label>
-        ))}
-      </div>
-      <div className="quick-actions">
-        게임 수
-        <CountPick value={count} onChange={setCount} />
-        <button type="button" className="btn primary" onClick={make}>
-          번호 {count}게임 만들기
-        </button>
-      </div>
-      {combos.length > 0 && (
-        <div className="quick-list" aria-live="polite">
-          {combos.map((combo, index) => {
-            const already = saved.some((item) => item.id === combo.id);
-            const { oddEven, sum } = combo.analysis;
-            return (
-              <div key={combo.id} className="quick-row">
-                <strong>{"ABCDE"[index]}</strong>
-                <BallRow numbers={combo.numbers} />
-                <span>
-                  홀짝 {oddEven[0]}:{oddEven[1]} · 합계 {sum}
-                </span>
-                <button
-                  type="button"
-                  className={`btn ${already ? "saved" : ""}`}
-                  disabled={already}
-                  onClick={() => saveCombo({ ...combo, targetDrawNo })}
-                >
-                  {already ? "저장됨" : "저장"}
-                </button>
-              </div>
-            );
-          })}
+    <>
+      <section className="card quick" aria-label="번호 만들기">
+        {asking && !disclaimerAccepted && <Disclaimer onClose={() => setAsking(false)} />}
+        <div className="strategy row" role="radiogroup" aria-label="만드는 기준">
+          {CHOICES.map((item) => (
+            <label key={item.id} className={strategy === item.id ? "selected" : ""}>
+              <input
+                className="sr-only"
+                type="radio"
+                name="quick-strategy"
+                checked={strategy === item.id}
+                onChange={() => setStrategy(item.id)}
+              />
+              <h4>{item.label}</h4>
+              <p>{item.hint}</p>
+            </label>
+          ))}
         </div>
-      )}
-      <p className="hint">
-        모든 조합의 당첨 확률은 같습니다. 통계는 번호를 고르는 참고일 뿐 예측이 아닙니다.{" "}
-        <button type="button" className="link-btn" onClick={() => setView("generate")}>
-          번호별 근거까지 보기
-        </button>
-      </p>
-    </section>
+        <div className="quick-actions">
+          게임 수
+          <CountPick value={count} onChange={setCount} />
+          <button type="button" className="btn primary" onClick={make}>
+            번호 {count}게임 만들기
+          </button>
+        </div>
+        {combos.length > 0 && (
+          <div className="quick-list" aria-live="polite">
+            {combos.map((combo, index) => {
+              const already = saved.some((item) => item.id === combo.id);
+              const { oddEven, sum } = combo.analysis;
+              return (
+                <div key={combo.id} className="quick-row">
+                  <strong>{"ABCDE"[index]}</strong>
+                  <BallRow numbers={combo.numbers} />
+                  <span>
+                    홀짝 {oddEven[0]}:{oddEven[1]} · 합계 {sum}
+                  </span>
+                  <button
+                    type="button"
+                    className={`btn ${already ? "saved" : ""}`}
+                    disabled={already}
+                    onClick={() => saveCombo({ ...combo, targetDrawNo })}
+                  >
+                    {already ? "저장됨" : "저장"}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        <p className="hint">
+          모든 조합의 당첨 확률은 같습니다. 통계는 번호를 고르는 참고일 뿐 예측이 아닙니다.{" "}
+          <button type="button" className="link-btn" onClick={() => setView("generate")}>
+            번호별 근거까지 보기
+          </button>
+        </p>
+      </section>
+      <Odds kind="lotto" games={count} />
+    </>
   );
 }

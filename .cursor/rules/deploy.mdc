@@ -1,5 +1,5 @@
 ---
-description: Always push completed work to GitHub and give EC2 deploy commands
+description: Always push completed work to GitHub and give the deploy command
 alwaysApply: true
 ---
 
@@ -9,17 +9,22 @@ When implementation is done, do not wait to be asked:
 
 1. Commit the relevant files (no secrets, no `node_modules` / `dist`).
 2. Push to `origin` on the current branch.
-3. End the reply with the EC2 update commands below.
+3. End the reply with the deploy command below.
 
 ```bash
-cd ~/lotto
-git pull
-npm ci
-npm run build
-sudo rsync -a --delete dist/ /var/www/lottolab/
-sudo chown -R www-data:www-data /var/www/lottolab
-sudo systemctl reload nginx
+bash deploy/deploy.sh
 ```
 
+Run it in Git Bash on the PC, not on the server. It needs `node_modules` (`npm ci` once) and the SSH host `linknamu` in `~/.ssh/config`.
+
+- It refuses to run with uncommitted changes, builds on the PC, and replaces only the files in `/var/www/lotto`. The server has no Node.js and no git checkout, so `git pull` or `npm` there does not work.
+- The previous version is kept in `~/lotto/site.prev` on the server. To roll back:
+
+```bash
+ssh linknamu 'rsync -a --delete ~/lotto/site.prev/ /var/www/lotto/'
+```
+
+- It does not touch nginx. The live config is `/etc/nginx/conf.d/lotto.allzyy.com.conf` on the server (changes need root). `deploy/server/lotto.allzyy.com.conf` is the initial version without HTTPS, so do not copy it over the live one.
+
 Remote: `https://github.com/allzyy416/lotto`  
-Live site: `https://al.allzyy.com`
+Live site: `https://lotto.allzyy.com`

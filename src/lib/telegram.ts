@@ -36,7 +36,7 @@ async function telegramCall(token: string, method: string, body?: Record<string,
   });
   const text = (await res.text()).trim();
   if (!text || text.startsWith("<")) {
-    throw new Error("서버에 텔레그램 연결이 없습니다. EC2에서 배포 명령을 실행한 뒤 다시 시도하세요.");
+    throw new Error("텔레그램 응답을 받지 못했습니다. 다시 시도해도 같으면 서버 nginx의 /tg-api 설정을 확인하세요.");
   }
   let data: { ok: boolean; description?: string; result?: unknown };
   try {

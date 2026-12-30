@@ -57,7 +57,7 @@ export async function refreshPensionDraws(
   const res = await fetch(PENSION_LIST_URL, { cache: "no-store", headers: { Accept: "application/json" } });
   const text = (await res.text()).trim();
   if (!text || text.startsWith("<")) {
-    throw new Error("서버에 연금복권 연결이 없습니다. EC2에서 배포 명령을 실행한 뒤 다시 시도하세요.");
+    throw new Error("동행복권 응답을 받지 못했습니다. 다시 시도해도 같으면 서버 nginx의 /pt720-api 설정을 확인하세요.");
   }
   const payload = JSON.parse(text) as { data?: { result?: RemotePension[] } };
   const rows = payload.data?.result ?? [];

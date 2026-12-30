@@ -36,7 +36,7 @@ export async function completeJson(apiKey: string, system: string, user: string)
   });
   const text = (await res.text()).trim();
   if (!text || text.startsWith("<")) {
-    throw new Error("서버에 OpenAI 연결이 없습니다. EC2에서 배포 명령을 실행한 뒤 다시 시도하세요.");
+    throw new Error("OpenAI 응답을 받지 못했습니다. 다시 시도해도 같으면 서버 nginx의 /oa-api 설정을 확인하세요.");
   }
   let payload: {
     error?: { message?: string };

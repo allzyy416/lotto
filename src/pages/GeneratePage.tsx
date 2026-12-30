@@ -6,7 +6,7 @@ import { useApp } from "../lib/context";
 import { compareCombo } from "../lib/compare";
 import { generateAiCombos, generateCombos } from "../lib/generator";
 import { BANDS, GPT_ENABLED, GPT_OFF_MESSAGE, RANK_LABEL } from "../lib/constants";
-import { latestDraw } from "../lib/stats";
+import { latestDraw, nextDrawNo } from "../lib/stats";
 import { loadOpenAiKey, saveOpenAiKey } from "../lib/storage";
 import { STRATEGIES, type GeneratedCombo, type Strategy } from "../types";
 
@@ -20,7 +20,7 @@ export function GeneratePage() {
   const [error, setError] = useState("");
   const [apiKeyDraft, setApiKeyDraft] = useState(loadOpenAiKey);
   const [showKey, setShowKey] = useState(false);
-  const nextDraw = latestDraw(draws).drawNo + 1;
+  const nextDraw = nextDrawNo(draws);
 
   const saveKey = () => {
     saveOpenAiKey(apiKeyDraft);

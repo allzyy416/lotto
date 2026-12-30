@@ -30,6 +30,10 @@ export const officialResultUrl = (drawNo?: number) =>
 export const GPT_ENABLED: boolean = false;
 export const GPT_OFF_MESSAGE = "AI 추첨은 지금 꺼져 있습니다. 다른 생성 기준을 선택하세요.";
 
+/** 동행복권 공식 결과. 개발 서버와 nginx의 /pt720-api 연결(동행복권 전체 프록시)을 함께 쓴다. */
+export const OFFICIAL_DRAWS_URL = (from: number, to: number) =>
+  `/pt720-api/lt645/selectPstLt645Info.do?srchStrLtEpsd=${from}&srchEndLtEpsd=${to}`;
+/** 공식 결과를 못 받을 때만 쓰는 예비 데이터. 갱신이 늦거나 빠질 수 있다. */
 export const DATA_LATEST_URL = "https://smok95.github.io/lotto/results/latest.json";
 export const DATA_ROUND_URL = (n: number) => `https://smok95.github.io/lotto/results/${n}.json`;
 

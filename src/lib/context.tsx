@@ -19,10 +19,10 @@ import type {
   View,
 } from "../types";
 import { compareCombo } from "./compare";
-import { loadLocalDraws, refreshDraws, validateDraw } from "./data";
+import { loadLocalDraws, refreshDraws, refreshSummary, validateDraw } from "./data";
 import { comparePension } from "./pensionCompare";
 import { latestPension, loadLocalPensionDraws, refreshPensionDraws, validatePensionDraw } from "./pensionData";
-import { latestDraw } from "./stats";
+import { latestDraw, nextDrawNo } from "./stats";
 import {
   loadAlerts,
   loadDisclaimerAccepted,
@@ -198,8 +198,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           setStatus(
             buildStatus(checked, {
               refreshState: "ok",
-              refreshMessage:
-                added > 0 ? `${added}개 회차를 추가로 반영했습니다.` : "이미 최신 회차까지 반영되어 있습니다.",
+              refreshMessage: refreshSummary(checked, added),
             }),
           );
         }
@@ -219,7 +218,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!reminderDue(alerts)) return;
-    const nextNo = latestDraw(draws).drawNo + 1;
+    const nextNo = nextDrawNo(draws);
     const currentSaved = loadSaved();
     showPurchaseReminder(nextNo);
     void dispatchPurchaseTelegram(nextNo, currentSaved).catch(() => undefined);
@@ -289,7 +288,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setStatus(
         buildStatus(checked, {
           refreshState: "ok",
-          refreshMessage: added > 0 ? `${added}개 회차를 추가로 반영했습니다.` : "이미 최신 회차까지 반영되어 있습니다.",
+          refreshMessage: refreshSummary(checked, added),
         }),
       );
     } catch (error) {
@@ -315,7 +314,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             {
               ...combo,
               purchased: combo.purchased ?? false,
-              targetDrawNo: combo.targetDrawNo ?? latestDraw(draws).drawNo + 1,
+              targetDrawNo: combo.targetDrawNo ?? nextDrawNo(draws),
             },
             ...items,
           ],

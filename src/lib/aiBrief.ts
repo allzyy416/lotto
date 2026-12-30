@@ -1,6 +1,6 @@
 import type { Draw } from "../types";
 import { BANDS, RECENT_WINDOW, TYPICAL_SUM } from "./constants";
-import { distribution, latestDraw, numberProfiles, topEntries } from "./stats";
+import { distribution, latestDraw, nextDrawNo, numberProfiles, topEntries } from "./stats";
 
 function fmtNums(numbers: number[], bonus?: number): string {
   const main = numbers.map((n) => String(n).padStart(2, "0")).join(" ");
@@ -19,7 +19,7 @@ export function buildAiBrief(draws: Draw[], count: number, bannedKeys: string[])
   const overdue = [...profiles].sort((a, b) => b.lastSeenAgo - a.lastSeenAgo || a.recentCount - b.recentCount).slice(0, 8);
 
   const lines = [
-    `대상: 동행복권 로또 6/45, 다음 회차 ${latest.drawNo + 1}회`,
+    `대상: 동행복권 로또 6/45, 다음 회차 ${nextDrawNo(draws)}회`,
     `데이터: ${draws.length}회(1–${latest.drawNo}회), 최신 ${latest.drawNo}회 ${latest.date} ${fmtNums(latest.numbers, latest.bonus)}`,
     `요청 게임 수: ${count}`,
     "",

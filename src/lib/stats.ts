@@ -1,5 +1,6 @@
 import type { Draw, NumberProfile, NumberTag } from "../types";
 import { BALL_MAX, BANDS, LOW_MAX, RECENT_WINDOW, TYPICAL_SUM } from "./constants";
+import { addDays } from "./format";
 
 export interface FrequencyMap {
   counts: number[];
@@ -165,4 +166,18 @@ export function maxCount(values: number[]): number {
 
 export function latestDraw(draws: Draw[]): Draw {
   return draws[draws.length - 1];
+}
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+/** 1회 판매 마감: 2002-12-07(토) 20:00 한국 시간. 이후 매주 한 회차씩 늘어난다. */
+const FIRST_CLOSE_MS = Date.parse("2002-12-07T20:00:00+09:00");
+
+/** 지금 살 수 있는 회차. 데이터 갱신이 늦어도 이미 마감된 회차를 돌려주지 않는다. */
+export function nextDrawNo(draws: Draw[], now = Date.now()): number {
+  const bySchedule = Math.floor((now - FIRST_CLOSE_MS) / WEEK_MS) + 2;
+  return Math.max(latestDraw(draws).drawNo + 1, bySchedule);
+}
+
+export function drawDate(drawNo: number): string {
+  return addDays("2002-12-07", (drawNo - 1) * 7);
 }

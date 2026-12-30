@@ -3,7 +3,7 @@ import { WEEKDAYS } from "../lib/constants";
 import { useApp } from "../lib/context";
 import { pad2 } from "../lib/format";
 import { requestNotifyPermission, scheduleLabel } from "../lib/notifications";
-import { latestDraw } from "../lib/stats";
+import { nextDrawNo } from "../lib/stats";
 import { fetchChatId, maskToken, sendTelegram, telegramReady } from "../lib/telegram";
 
 export function AlertsPage() {
@@ -24,7 +24,7 @@ export function AlertsPage() {
   const [showToken, setShowToken] = useState(false);
   const [tgMessage, setTgMessage] = useState("");
   const [tgBusy, setTgBusy] = useState(false);
-  const nextDraw = latestDraw(draws).drawNo + 1;
+  const nextDraw = nextDrawNo(draws);
   const bought = saved.filter((item) => item.purchased && item.targetDrawNo === nextDraw).length;
 
   const enable = async () => {

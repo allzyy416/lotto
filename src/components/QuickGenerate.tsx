@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useApp } from "../lib/context";
 import { generateCombos } from "../lib/generator";
-import { latestDraw } from "../lib/stats";
+import { nextDrawNo } from "../lib/stats";
 import type { GeneratedCombo, Strategy } from "../types";
 import { BallRow } from "./Ball";
 import { CountPick } from "./CountPick";
@@ -21,7 +21,7 @@ export function QuickGenerate() {
   const [count, setCount] = useState(5);
   const [combos, setCombos] = useState<GeneratedCombo[]>([]);
   const [asking, setAsking] = useState(false);
-  const targetDrawNo = latestDraw(draws).drawNo + 1;
+  const targetDrawNo = nextDrawNo(draws);
 
   const make = () => {
     if (!disclaimerAccepted) {

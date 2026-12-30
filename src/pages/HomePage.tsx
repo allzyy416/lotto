@@ -3,12 +3,13 @@ import { Icon } from "../components/Icon";
 import { QuickGenerate } from "../components/QuickGenerate";
 import { officialResultUrl } from "../lib/constants";
 import { useApp } from "../lib/context";
-import { addDays, formatCount, formatDate, formatWon } from "../lib/format";
-import { latestDraw, numberProfiles } from "../lib/stats";
+import { formatCount, formatDate, formatWon } from "../lib/format";
+import { drawDate, latestDraw, nextDrawNo, numberProfiles } from "../lib/stats";
 
 export function HomePage() {
   const { draws, status, refresh, setView } = useApp();
   const latest = latestDraw(draws);
+  const nextNo = nextDrawNo(draws);
   const profiles = numberProfiles(draws);
   const hot = [...profiles]
     .sort((a, b) => b.recentCount - a.recentCount || a.lastSeenAgo - b.lastSeenAgo)
@@ -22,7 +23,7 @@ export function HomePage() {
         <div>
           <h2>이번 번호, 어떻게 만들까요?</h2>
           <p>
-            다음 {latest.drawNo + 1}회 · {formatDate(addDays(latest.date, 7))} 추첨 · 당일 오후 8시 판매 마감
+            다음 {nextNo}회 · {formatDate(drawDate(nextNo))} 추첨 · 당일 오후 8시 판매 마감
           </p>
         </div>
         <button className="btn" onClick={() => void refresh()} disabled={loading}>

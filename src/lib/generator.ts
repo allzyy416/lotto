@@ -110,6 +110,32 @@ function analyze(numbers: number[], draws: Draw[], strategy: Strategy): Combinat
   };
 }
 
+/** 게임끼리 번호가 겹치지 않는 묶음을 만든다. 남은 번호로 기준을 맞출 수 없으면 처음부터 다시 뽑는다. */
+function pickDisjoint(weights: number[], banned: Set<string>, strategy: Strategy, count: number): number[][] | null {
+  if (count * PICK_COUNT > BALL_MAX) return null;
+  for (let attempt = 0; attempt < 300; attempt += 1) {
+    const left = weights.slice();
+    const games: number[][] = [];
+    for (let tries = 0; tries < 40 * count && games.length < count; tries += 1) {
+      const numbers = weightedPick(left, banned);
+      if (!numbers || !shapeOk(numbers, strategy)) continue;
+      games.push(numbers);
+      for (const n of numbers) left[n - 1] = 0;
+    }
+    // 뒤로 갈수록 가중치가 낮은 번호가 남으므로, 화면 순서에 뜻이 생기지 않게 섞는다.
+    if (games.length === count) return shuffle(games);
+  }
+  return null;
+}
+
+function shuffle<T>(items: T[]): T[] {
+  for (let i = items.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+
 export function generateCombos(draws: Draw[], strategy: Strategy, count = 5): GeneratedCombo[] {
   if (strategy === "ai") {
     throw new Error("AI 추첨은 generateAiCombos를 사용하세요.");
@@ -119,21 +145,31 @@ export function generateCombos(draws: Draw[], strategy: Strategy, count = 5): Ge
   const banned = new Set(draws.slice(-80).map((d) => [...d.numbers].sort((a, b) => a - b).join(",")));
   const results: GeneratedCombo[] = [];
 
-  let guard = 0;
-  while (results.length < count && guard < 4000) {
-    guard += 1;
-    const numbers = weightedPick(weights, banned);
-    if (!numbers || !shapeOk(numbers, strategy)) continue;
-    const key = numbers.join(",");
-    banned.add(key);
+  const add = (numbers: number[], extra: string[] = []) => {
+    banned.add(numbers.join(","));
+    const analysis = analyze(numbers, draws, strategy);
     results.push({
       id: uid(),
       numbers,
       strategy,
       createdAt: new Date().toISOString(),
       elapsedMs: 0,
-      analysis: analyze(numbers, draws, strategy),
+      analysis: { ...analysis, appliedCriteria: [...analysis.appliedCriteria, ...extra] },
     });
+  };
+
+  if (count > 1) {
+    const games = pickDisjoint(weights, banned, strategy, count);
+    games?.forEach((numbers) => add(numbers, ["함께 만든 게임끼리 번호가 겹치지 않게 나눔"]));
+  }
+
+  // 한 게임이거나 겹치지 않게 나눌 수 없을 때는 게임마다 따로 뽑는다.
+  let guard = 0;
+  while (results.length < count && guard < 4000) {
+    guard += 1;
+    const numbers = weightedPick(weights, banned);
+    if (!numbers || !shapeOk(numbers, strategy)) continue;
+    add(numbers);
   }
 
   const elapsed = Math.max(1, Math.round(performance.now() - started));

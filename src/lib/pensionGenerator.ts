@@ -22,6 +22,7 @@ function pickWeighted(weights: number[]): number {
   const total = weights.reduce((a, b) => a + b, 0);
   let r = Math.random() * total;
   for (let i = 0; i < weights.length; i += 1) {
+    if (weights[i] <= 0) continue;
     r -= weights[i];
     if (r <= 0) return i;
   }
@@ -88,18 +89,28 @@ export function generatePensionCombos(draws: PensionDraw[], strategy: Strategy, 
   const profiles = pensionProfiles(draws);
   const banned = new Set(draws.slice(-40).map((d) => ticketKey(d.group, d.digits)));
   const results: GeneratedPension[] = [];
+  // 끝자리는 7등을 가르는 숫자라, 10장까지는 서로 다르게 만든다.
+  const usedLast = new Set<number>();
   let guard = 0;
 
   while (results.length < count && guard < 5000) {
     guard += 1;
     const group = pickWeighted(groupWeights(strategy, profiles.groupCounts, profiles.recentGroupCounts)) + 1;
     const digits = profiles.posCounts.map((all, i) =>
-      pickWeighted(positionWeights(strategy, all, profiles.recentPosCounts[i])),
+      pickWeighted(
+        positionWeights(strategy, all, profiles.recentPosCounts[i]).map((weight, digit) =>
+          i === PENSION_DIGIT_LEN - 1 && usedLast.has(digit) ? 0 : weight,
+        ),
+      ),
     );
     if (!shapeOk(digits, strategy)) continue;
     const key = ticketKey(group, digits);
     if (banned.has(key)) continue;
     banned.add(key);
+    usedLast.add(digits[PENSION_DIGIT_LEN - 1]);
+    if (usedLast.size === 10) usedLast.clear();
+    const analysis = analyze(group, digits, strategy);
+    if (count > 1 && count <= 10) analysis.appliedCriteria.push("함께 만든 번호끼리 끝자리가 겹치지 않게 나눔");
     results.push({
       id: uid(),
       group,
@@ -107,7 +118,7 @@ export function generatePensionCombos(draws: PensionDraw[], strategy: Strategy, 
       strategy,
       createdAt: new Date().toISOString(),
       elapsedMs: 0,
-      analysis: analyze(group, digits, strategy),
+      analysis,
     });
   }
 

@@ -7,7 +7,7 @@ import {
   PENSION_RECENT_WINDOW,
   PENSION_TYPICAL_SUM,
 } from "./constants";
-import { latestPension } from "./pensionData";
+import { latestPension, nextPensionNo } from "./pensionData";
 import { pensionProfiles, pensionShape, topDigits } from "./pensionStats";
 
 function uid(): string {
@@ -120,7 +120,7 @@ function buildPensionBrief(draws: PensionDraw[], count: number, banned: string[]
   const profiles = pensionProfiles(draws);
   const recent = draws.slice(-8);
   return [
-    `대상: 동행복권 연금복권720+, 다음 회차 ${latest.drawNo + 1}회`,
+    `대상: 동행복권 연금복권720+, 다음 회차 ${nextPensionNo(draws)}회`,
     `데이터: ${draws.length}회(1–${latest.drawNo}회), 최신 ${latest.drawNo}회 ${latest.date} ${latest.group}조 ${latest.digits.join("")} / 보너스 ${latest.bonusDigits.join("")}`,
     `요청 게임 수: ${count}`,
     "",

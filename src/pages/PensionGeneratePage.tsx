@@ -5,7 +5,7 @@ import { CountPick } from "../components/CountPick";
 import { Disclaimer } from "../components/Disclaimer";
 import { useApp } from "../lib/context";
 import { comparePension } from "../lib/pensionCompare";
-import { latestPension } from "../lib/pensionData";
+import { latestPension, nextPensionNo } from "../lib/pensionData";
 import { generatePensionAiCombos, generatePensionCombos } from "../lib/pensionGenerator";
 import { loadOpenAiKey, saveOpenAiKey } from "../lib/storage";
 import { STRATEGIES, type GeneratedPension, type Strategy } from "../types";
@@ -42,7 +42,7 @@ export function PensionGeneratePage() {
   const [error, setError] = useState("");
   const [apiKeyDraft, setApiKeyDraft] = useState(loadOpenAiKey);
   const [showKey, setShowKey] = useState(false);
-  const nextDraw = latestPension(pensionDraws).drawNo + 1;
+  const nextDraw = nextPensionNo(pensionDraws);
 
   const run = async () => {
     if (!disclaimerAccepted || busy) return;

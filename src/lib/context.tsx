@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -21,7 +22,14 @@ import type {
 import { compareCombo } from "./compare";
 import { loadLocalDraws, refreshDraws, refreshSummary, validateDraw } from "./data";
 import { comparePension } from "./pensionCompare";
-import { latestPension, loadLocalPensionDraws, refreshPensionDraws, validatePensionDraw } from "./pensionData";
+import {
+  latestPension,
+  loadLocalPensionDraws,
+  nextPensionNo,
+  pensionRefreshSummary,
+  refreshPensionDraws,
+  validatePensionDraw,
+} from "./pensionData";
 import { latestDraw, nextDrawNo } from "./stats";
 import {
   loadAlerts,
@@ -80,6 +88,19 @@ function buildStatus(draws: Draw[], extra: Partial<DataStatus> = {}): DataStatus
     totalDraws: draws.length,
     source: extra.source ?? "동행복권 회차 결과 공개 데이터",
     updatedAt: extra.updatedAt ?? new Date().toISOString(),
+    refreshState: extra.refreshState ?? "idle",
+    refreshMessage: extra.refreshMessage ?? `${latest.drawNo}회까지 반영됨`,
+  };
+}
+
+function buildPensionStatus(draws: PensionDraw[], extra: Partial<DataStatus> = {}): DataStatus {
+  const latest = latestPension(draws);
+  return {
+    latestDrawNo: latest.drawNo,
+    latestDate: latest.date,
+    totalDraws: draws.length,
+    source: "동행복권 연금복권720+ 공개 결과",
+    updatedAt: new Date().toISOString(),
     refreshState: extra.refreshState ?? "idle",
     refreshMessage: extra.refreshMessage ?? `${latest.drawNo}회까지 반영됨`,
   };
@@ -157,64 +178,57 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [draws]);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setStatus((s) => ({ ...s, refreshState: "loading", refreshMessage: "최신 회차를 확인하는 중…" }));
-      try {
-        const kind = loadGameKind();
-        if (kind === "pension") {
-          const { draws: next, added } = await refreshPensionDraws(loadLocalPensionDraws());
-          if (cancelled) return;
-          const checked = next.filter(validatePensionDraw);
-          const updated = applyPensionComparisons(loadSavedPension(), checked);
-          setPensionDraws(checked);
-          setSavedPension(updated);
-          saveSavedPension(updated);
-          const latest = latestPension(checked);
-          setStatus({
-            latestDrawNo: latest.drawNo,
-            latestDate: latest.date,
-            totalDraws: checked.length,
-            source: "동행복권 연금복권720+ 공개 결과",
-            updatedAt: new Date().toISOString(),
-            refreshState: "ok",
-            refreshMessage: added > 0 ? `${added}개 회차를 추가로 반영했습니다.` : "이미 최신 회차까지 반영되어 있습니다.",
-          });
-          return;
-        }
-        const { draws: next, added } = await refreshDraws(loadLocalDraws());
-        if (cancelled) return;
-        const checked = next.filter(validateDraw);
-        const updated = applyComparisons(loadSaved(), checked);
-        setDraws(checked);
-        setSaved(updated);
-        saveSaved(updated);
-        if (added > 0) {
-          const sent = await dispatchDrawTelegram(checked, updated).catch(() => null);
-          if (sent && !cancelled) setTelegram(sent);
-        }
-        if (!cancelled) {
-          setStatus(
-            buildStatus(checked, {
-              refreshState: "ok",
-              refreshMessage: refreshSummary(checked, added),
-            }),
-          );
-        }
-      } catch {
-        if (cancelled) return;
-        setStatus((s) => ({
-          ...s,
-          refreshState: "error",
-          refreshMessage: "온라인 업데이트를 건너뛰고 내장 회차 데이터를 사용합니다.",
-        }));
-      }
-    })();
-    return () => {
-      cancelled = true;
+  const kindRef = useRef(gameKind);
+  const busyRef = useRef(new Set<GameKind>());
+
+  const runRefresh = useCallback(async (kind: GameKind, auto: boolean) => {
+    // 받는 동안 다른 복권으로 전환했으면 데이터만 반영하고 상태 표시는 건드리지 않는다.
+    const show = (next: DataStatus | ((s: DataStatus) => DataStatus)) => {
+      if (kindRef.current === kind) setStatus(next);
     };
+    show((s) => ({ ...s, refreshState: "loading", refreshMessage: "최신 회차를 확인하는 중…" }));
+    if (busyRef.current.has(kind)) return;
+    busyRef.current.add(kind);
+    try {
+      if (kind === "pension") {
+        const { draws: next, added } = await refreshPensionDraws(loadLocalPensionDraws());
+        const checked = next.filter(validatePensionDraw);
+        const updated = applyPensionComparisons(loadSavedPension(), checked);
+        setPensionDraws(checked);
+        setSavedPension(updated);
+        saveSavedPension(updated);
+        show(
+          buildPensionStatus(checked, { refreshState: "ok", refreshMessage: pensionRefreshSummary(checked, added) }),
+        );
+        return;
+      }
+      const { draws: next, added } = await refreshDraws(loadLocalDraws());
+      const checked = next.filter(validateDraw);
+      const updated = applyComparisons(loadSaved(), checked);
+      setDraws(checked);
+      setSaved(updated);
+      saveSaved(updated);
+      if (added > 0) {
+        const sent = await dispatchDrawTelegram(checked, updated).catch(() => null);
+        if (sent) setTelegram(sent);
+      }
+      show(buildStatus(checked, { refreshState: "ok", refreshMessage: refreshSummary(checked, added) }));
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : "데이터 업데이트에 실패했습니다.";
+      show((s) => ({
+        ...s,
+        refreshState: "error",
+        refreshMessage: auto ? "온라인 업데이트를 건너뛰고 내장 회차 데이터를 사용합니다." : reason,
+      }));
+    } finally {
+      busyRef.current.delete(kind);
+    }
   }, []);
+
+  // 처음 열 때와 복권 종류를 바꿀 때마다 그 복권의 최신 회차를 받는다.
+  useEffect(() => {
+    void runRefresh(gameKind, true);
+  }, [gameKind, runRefresh]);
 
   useEffect(() => {
     if (!reminderDue(alerts)) return;
@@ -234,71 +248,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [alerts, draws]);
 
   const setGameKind = useCallback((kind: GameKind) => {
+    kindRef.current = kind;
     setGameKindState(kind);
     saveGameKind(kind);
-    if (kind === "pension") {
-      const list = pensionDraws.filter(validatePensionDraw);
-      const latest = latestPension(list);
-      setStatus({
-        latestDrawNo: latest.drawNo,
-        latestDate: latest.date,
-        totalDraws: list.length,
-        source: "동행복권 연금복권720+ 공개 결과",
-        updatedAt: new Date().toISOString(),
-        refreshState: "idle",
-        refreshMessage: `${latest.drawNo}회까지 반영됨`,
-      });
-    } else {
-      setStatus(buildStatus(draws.filter(validateDraw)));
-    }
+    setStatus(
+      kind === "pension"
+        ? buildPensionStatus(pensionDraws.filter(validatePensionDraw))
+        : buildStatus(draws.filter(validateDraw)),
+    );
   }, [draws, pensionDraws]);
 
-  const refresh = useCallback(async () => {
-    setStatus((s) => ({ ...s, refreshState: "loading", refreshMessage: "최신 회차를 확인하는 중…" }));
-    try {
-      if (gameKind === "pension") {
-        const { draws: next, added } = await refreshPensionDraws(pensionDraws);
-        const checked = next.filter(validatePensionDraw);
-        const updated = applyPensionComparisons(loadSavedPension(), checked);
-        setPensionDraws(checked);
-        setSavedPension(updated);
-        saveSavedPension(updated);
-        const latest = latestPension(checked);
-        setStatus({
-          latestDrawNo: latest.drawNo,
-          latestDate: latest.date,
-          totalDraws: checked.length,
-          source: "동행복권 연금복권720+ 공개 결과",
-          updatedAt: new Date().toISOString(),
-          refreshState: "ok",
-          refreshMessage: added > 0 ? `${added}개 회차를 추가로 반영했습니다.` : "이미 최신 회차까지 반영되어 있습니다.",
-        });
-        return;
-      }
-      const { draws: next, added } = await refreshDraws(draws);
-      const checked = next.filter(validateDraw);
-      const updated = applyComparisons(loadSaved(), checked);
-      setDraws(checked);
-      setSaved(updated);
-      saveSaved(updated);
-      if (added > 0) {
-        const sent = await dispatchDrawTelegram(checked, updated).catch(() => null);
-        if (sent) setTelegram(sent);
-      }
-      setStatus(
-        buildStatus(checked, {
-          refreshState: "ok",
-          refreshMessage: refreshSummary(checked, added),
-        }),
-      );
-    } catch (error) {
-      setStatus((s) => ({
-        ...s,
-        refreshState: "error",
-        refreshMessage: error instanceof Error ? error.message : "데이터 업데이트에 실패했습니다.",
-      }));
-    }
-  }, [draws, gameKind, pensionDraws]);
+  const refresh = useCallback(() => runRefresh(gameKind, false), [gameKind, runRefresh]);
 
   const acceptDisclaimer = useCallback(() => {
     setDisclaimerAccepted(true);
@@ -352,7 +312,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             {
               ...combo,
               purchased: combo.purchased ?? false,
-              targetDrawNo: combo.targetDrawNo ?? latestPension(pensionDraws).drawNo + 1,
+              targetDrawNo: combo.targetDrawNo ?? nextPensionNo(pensionDraws),
             },
             ...items,
           ],

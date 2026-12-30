@@ -1,15 +1,15 @@
 import { PensionRow } from "../components/PensionBalls";
 import { officialPensionUrl, PENSION_POS_LABEL } from "../lib/constants";
 import { useApp } from "../lib/context";
-import { addDays, formatDate } from "../lib/format";
-import { latestPension } from "../lib/pensionData";
+import { formatDate } from "../lib/format";
+import { latestPension, nextPensionNo, pensionDrawDate } from "../lib/pensionData";
 import { pensionProfiles, topDigits } from "../lib/pensionStats";
 
 export function PensionHomePage() {
   const { pensionDraws, status, refresh, setView } = useApp();
   const latest = latestPension(pensionDraws);
   const profiles = pensionProfiles(pensionDraws);
-  const nextDate = addDays(latest.date, 7);
+  const nextNo = nextPensionNo(pensionDraws);
   const hotPos = profiles.recentPosCounts.map((counts) => topDigits(counts, 1)[0]);
 
   return (
@@ -41,8 +41,8 @@ export function PensionHomePage() {
               </strong>
             </div>
             <div>
-              다음 예정 {latest.drawNo + 1}회 · {formatDate(nextDate)}
-              <div>추첨은 매주 목요일 저녁 7시 5분, 판매 마감은 당일 오후 8시입니다.</div>
+              다음 예정 {nextNo}회 · {formatDate(pensionDrawDate(nextNo))}
+              <div>추첨은 매주 목요일 저녁 7시 5분, 판매 마감은 당일 오후 5시입니다.</div>
             </div>
           </div>
           <PensionRow group={latest.group} digits={latest.digits} bonus={latest.bonusDigits} />

@@ -1,6 +1,7 @@
 import bundled from "../data/pension-draws.json";
 import type { PensionDraw } from "../types";
 import { PENSION_DIGIT_LEN, PENSION_GROUPS, PENSION_LIST_URL } from "./constants";
+import { addDays } from "./format";
 import { loadExtraPensionDraws, saveExtraPensionDraws } from "./storage";
 
 interface RemotePension {
@@ -66,12 +67,35 @@ export async function refreshPensionDraws(
   const have = new Set(current.map((d) => d.drawNo));
   const extra = incoming.filter((row) => !have.has(row.drawNo));
   const merged = mergeDraws(current, incoming);
-  if (extra.length) saveExtraPensionDraws(extra);
+  // 새로 받은 것만 저장하면 전에 받아 둔 회차가 지워지므로, 내장 데이터에 없는 회차를 모두 저장한다.
+  const bundledNos = new Set((bundled as PensionDraw[]).map((d) => d.drawNo));
+  saveExtraPensionDraws(merged.filter((d) => !bundledNos.has(d.drawNo)));
   return { draws: merged, added: extra.length };
 }
 
 export function latestPension(draws: PensionDraw[]): PensionDraw {
   return draws[draws.length - 1];
+}
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+/** 1회 판매 마감: 2020-05-07(목) 17:00 한국 시간. 이후 매주 한 회차씩 늘어난다. */
+const FIRST_CLOSE_MS = Date.parse("2020-05-07T17:00:00+09:00");
+
+/** 지금 살 수 있는 회차. 데이터 갱신이 늦어도 이미 마감된 회차를 돌려주지 않는다. */
+export function nextPensionNo(draws: PensionDraw[], now = Date.now()): number {
+  const bySchedule = Math.floor((now - FIRST_CLOSE_MS) / WEEK_MS) + 2;
+  return Math.max(latestPension(draws).drawNo + 1, bySchedule);
+}
+
+export function pensionDrawDate(drawNo: number): string {
+  return addDays("2020-05-07", (drawNo - 1) * 7);
+}
+
+/** 새로고침 결과 안내. 마감된 회차의 결과가 아직 없으면 최신이라고 말하지 않는다. */
+export function pensionRefreshSummary(draws: PensionDraw[], added: number): string {
+  const lastClosed = nextPensionNo(draws) - 1;
+  if (latestPension(draws).drawNo < lastClosed) return `${lastClosed}회 결과가 아직 반영되지 않았습니다.`;
+  return added > 0 ? `${added}개 회차를 추가로 반영했습니다.` : "이미 최신 회차까지 반영되어 있습니다.";
 }
 
 export function formatPensionTicket(group: number, digits: number[]): string {

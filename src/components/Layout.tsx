@@ -100,7 +100,9 @@ export function Layout({ children }: { children: ReactNode }) {
         )}
         {children}
         <p className="notice">
-          과거 데이터와 최근 추세는 당첨을 예측하거나 확률을 높이지 않습니다. 구매 전에{" "}
+          {/* 로또 홈은 확률 카드에서 같은 말을 하므로 여기서는 되풀이하지 않는다. */}
+          {(pension || view !== "home") && "과거 데이터와 최근 추세는 당첨을 예측하거나 확률을 높이지 않습니다. "}
+          구매 전에{" "}
           <a href={pension ? OFFICIAL_PENSION_URL : OFFICIAL_RESULT_URL} target="_blank" rel="noreferrer">
             동행복권 공식 결과
           </a>

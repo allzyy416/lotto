@@ -1,4 +1,13 @@
-import type { AlertSettings, GameKind, PensionDraw, SavedCombo, SavedPension, TelegramSettings } from "../types";
+import type {
+  AlertSettings,
+  GameKind,
+  GeneratedCombo,
+  PensionDraw,
+  SavedCombo,
+  SavedPension,
+  Strategy,
+  TelegramSettings,
+} from "../types";
 
 const KEYS = {
   disclaimer: "lottolab:disclaimer",
@@ -10,6 +19,7 @@ const KEYS = {
   extraPension: "lottolab:extraPension",
   savedPension: "lottolab:savedPension",
   gameKind: "lottolab:gameKind",
+  quick: "lottolab:quick",
 } as const;
 
 function read<T>(key: string, fallback: T): T {
@@ -117,6 +127,31 @@ export function loadSavedPension(): SavedPension[] {
 
 export function saveSavedPension(items: SavedPension[]): void {
   write(KEYS.savedPension, items);
+}
+
+export interface QuickBatch {
+  combos: GeneratedCombo[];
+  strategy: Strategy;
+  targetDrawNo: number;
+}
+
+/** 홈에서 마지막으로 만든 번호와 그 바로 전에 만든 번호 */
+export interface QuickState {
+  current: QuickBatch | null;
+  previous: QuickBatch | null;
+}
+
+export function loadQuick(): QuickState {
+  const { current, previous } = read<Partial<QuickState>>(KEYS.quick, {});
+  return { current: current ?? null, previous: previous ?? null };
+}
+
+export function saveQuick(state: QuickState): void {
+  try {
+    write(KEYS.quick, state);
+  } catch {
+    // 저장 공간을 못 쓰면 이 화면에 머무는 동안만 유지된다.
+  }
 }
 
 export function clearAllUserData(): void {

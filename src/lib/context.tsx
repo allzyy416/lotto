@@ -49,6 +49,7 @@ import {
 import { reminderDue, showPurchaseReminder } from "./notifications";
 import { formatDrawResultMessage, formatPurchaseReminderMessage, sendTelegram, telegramReady } from "./telegram";
 import { weekKey } from "./format";
+import { VIEWS } from "../types";
 
 interface AppState {
   view: View;
@@ -76,6 +77,10 @@ interface AppState {
   reminderBanner: string | null;
   dismissReminder: () => void;
   clearLocalData: () => void;
+}
+
+function viewFromHash(): View {
+  return VIEWS.find((item) => item.id === window.location.hash.slice(1))?.id ?? "home";
 }
 
 const Ctx = createContext<AppState | null>(null);
@@ -156,7 +161,7 @@ async function dispatchPurchaseTelegram(nextDrawNo: number, saved: SavedCombo[])
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [view, setView] = useState<View>("home");
+  const [view, setViewState] = useState<View>(viewFromHash);
   const [gameKind, setGameKindState] = useState<GameKind>(loadGameKind);
   const [draws, setDraws] = useState<Draw[]>(() => loadLocalDraws());
   const [pensionDraws, setPensionDraws] = useState<PensionDraw[]>(() => loadLocalPensionDraws());
@@ -169,6 +174,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [alerts, setAlerts] = useState<AlertSettings>(loadAlerts);
   const [telegram, setTelegram] = useState<TelegramSettings>(loadTelegram);
   const [reminderBanner, setReminderBanner] = useState<string | null>(null);
+
+  // 메뉴 이동을 방문 기록에 남겨 휴대폰의 뒤로 가기로 이전 메뉴에 돌아갈 수 있게 한다.
+  useEffect(() => {
+    const sync = () => setViewState(viewFromHash());
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
+
+  const setView = useCallback((next: View) => {
+    if (next !== viewFromHash()) window.history.pushState(null, "", `#${next}`);
+    setViewState(next);
+    window.scrollTo(0, 0);
+  }, []);
 
   useEffect(() => {
     const valid = draws.filter(validateDraw);
@@ -400,6 +418,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }),
     [
       view,
+      setView,
       gameKind,
       setGameKind,
       draws,
